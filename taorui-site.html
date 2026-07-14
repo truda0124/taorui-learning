@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>韜睿的自主學習課</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F1E4; --card:#FBF8F0;
+    --ink:#332E24; --ink-soft:#6B6350;
+    --moss:#57734F; --moss-deep:#33472F;
+    --honey:#C0922E; --clay:#A85C42;
+    --line:#B8AD8E;
+    --sky:#5C93C4; --grape:#8C7EC9; --amber:#E0A83E;
+    --coral:#E08B76; --teal:#4FA6A0; --pink:#D97BA0; --sun:#F0B93D;
+    --shadow:0 2px 0 rgba(51,46,36,0.06);
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans TC',sans-serif; line-height:1.85; }
+  h1,h2,h3{ font-family:'LXGW WenKai TC',serif; margin:0; }
+  button{ font-family:inherit; cursor:pointer; }
+  input,textarea{ font-family:inherit; }
+  .wrap{ max-width:920px; margin:0 auto; padding:0 22px; }
+  .view{ display:none; }
+  .view.active{ display:block; animation:fade .35s ease; }
+  @keyframes fade{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ---------- mascot (original, generic chibi) ---------- */
+  .chibi{ width:64px; height:84px; display:block; }
+  .chibi .skin{ fill:#F4CBA0; } .chibi .hair{ fill:#3A2E22; }
+  .chibi .shirt{ fill:#8FB6D8; } .chibi .pants{ fill:#3E4653; }
+  .chibi .bag{ fill:#EDE6D3; stroke:#33302A; stroke-width:2; }
+  .chibi .shoe{ fill:#FBF8F0; stroke:#33302A; stroke-width:2; }
+  .chibi *{ stroke:#33302A; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* ---------- HOME HERO ---------- */
+  .hero{ padding:70px 0 50px; text-align:center; position:relative; }
+  .hero .mascot-row{ display:flex; justify-content:center; gap:18px; margin-bottom:10px; }
+  .hero .mascot-row .chibi:nth-child(2){ transform:scaleX(-1) rotate(-6deg); }
+  .hero .mascot-row .chibi:nth-child(1){ transform:rotate(8deg); }
+  .hero .eyebrow{ display:inline-flex; align-items:center; gap:10px; font-size:13px; letter-spacing:.28em; color:var(--moss-deep); text-transform:uppercase; margin-bottom:20px; font-weight:500; }
+  .hero .eyebrow::before,.hero .eyebrow::after{ content:""; width:26px; height:1px; background:var(--line); }
+  .hero h1{ font-size:clamp(36px,6vw,60px); font-weight:700; margin:0 0 14px; letter-spacing:.02em; }
+  .hero h1 .who{ color:var(--moss); }
+  .hero .sub{ font-size:16px; color:var(--ink-soft); margin:0 0 34px; }
+  .hero-note{ max-width:600px; margin:0 auto; background:var(--card); border:1px solid rgba(51,46,36,0.08); border-radius:2px; padding:30px 32px; text-align:left; font-size:15.5px; box-shadow:var(--shadow); position:relative; }
+  .hero-note::before{ content:""; position:absolute; top:14px; left:14px; right:14px; bottom:14px; border:1px dashed rgba(51,46,36,0.14); pointer-events:none; }
+  .hero-note p{ margin:0 0 14px; } .hero-note p:last-child{ margin-bottom:0; }
+  .hero-note .signoff{ margin-top:16px; text-align:right; font-family:'LXGW WenKai TC',serif; color:var(--moss-deep); font-size:17px; }
+
+  /* ---------- TRAIL ---------- */
+  .trail-heading{ text-align:center; padding:16px 0 6px; }
+  .trail-heading .k{ font-size:12px; letter-spacing:.3em; text-transform:uppercase; color:var(--ink-soft); font-weight:500; }
+  .trail-heading h2{ font-size:clamp(24px,4vw,32px); margin:8px 0 0; }
+  .trail-heading .hint2{ font-size:13.5px; color:var(--ink-soft); margin-top:8px; }
+  .trail{ position:relative; padding:50px 0 10px; }
+  .trail::before{ content:""; position:absolute; left:50%; top:0; bottom:0; border-left:2px dashed var(--line); transform:translateX(-1px); }
+  @media (max-width:720px){ .trail::before{ left:26px; } }
+  .stop{ position:relative; width:100%; display:flex; margin-bottom:56px; }
+  .stop:last-child{ margin-bottom:0; }
+  .stop .side{ width:50%; } .stop.left .side.cs{ padding-right:56px; }
+  .stop.right{ flex-direction:row-reverse; } .stop.right .side.cs{ padding-left:56px; }
+  .marker{ position:absolute; left:50%; top:6px; transform:translateX(-50%); width:46px; height:46px; border-radius:50%; background:var(--paper); border:2px solid var(--sc,var(--moss)); display:flex; align-items:center; justify-content:center; color:var(--sc,var(--moss-deep)); z-index:2; font-family:'LXGW WenKai TC',serif; font-weight:700; }
+  @media (max-width:720px){
+    .marker{ left:26px; }
+    .stop, .stop.right{ flex-direction:row; }
+    .stop .side.cs, .stop.right .side.cs{ width:calc(100% - 70px); margin-left:70px; padding:0 !important; }
+    .stop .side.spacer{ display:none; }
+  }
+  .stopcard{ all:unset; display:block; width:100%; cursor:pointer; }
+  .card{ background:var(--card); border:1px solid rgba(51,46,36,0.09); border-radius:2px; padding:24px 26px; box-shadow:var(--shadow); position:relative; transition:.15s; }
+  .stopcard:hover .card{ transform:translateY(-2px); box-shadow:0 6px 14px rgba(51,46,36,0.08); border-color:var(--sc,var(--moss)); }
+  .card .kicker{ display:flex; align-items:center; gap:8px; font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--sc,var(--moss)); font-weight:600; margin-bottom:8px; }
+  .card .tool{ font-size:20px; margin:0 0 10px; }
+  .card p{ margin:0; font-size:14.5px; }
+  .card .go{ margin-top:14px; font-size:13px; color:var(--sc,var(--moss)); font-weight:700; }
+
+  /* ---------- CLOSING ---------- */
+  .closing{ padding:70px 0 90px; text-align:center; }
+  .closing .rule{ width:60px; height:1px; background:var(--line); margin:0 auto 32px; }
+  .closing p{ max-width:560px; margin:0 auto 14px; font-size:16.5px; }
+  .closing .final{ margin-top:30px; font-size:26px; color:var(--moss-deep); }
+  .closing .stamp{ margin-top:40px; display:inline-block; border:1.5px solid var(--clay); color:var(--clay); padding:8px 22px; border-radius:2px; font-family:'LXGW WenKai TC',serif; font-size:14px; letter-spacing:.1em; transform:rotate(-3deg); }
+  footer{ text-align:center; padding:24px 0 40px; font-size:12px; color:var(--ink-soft); }
+
+  /* ---------- STEP VIEWS ---------- */
+  .stepview{ padding:40px 0 110px; }
+  .backhome{ display:inline-flex; align-items:center; gap:6px; background:none; border:none; color:var(--ink-soft); font-size:13px; margin-bottom:22px; padding:6px 0; }
+  .backhome:hover{ color:var(--moss-deep); }
+  .step-head{ display:flex; align-items:center; gap:16px; margin-bottom:24px; }
+  .step-badge{ flex-shrink:0; width:52px; height:52px; border-radius:50%; background:var(--sc,var(--moss)); color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:900; box-shadow:0 3px 0 rgba(0,0,0,0.12); font-family:'LXGW WenKai TC',serif; }
+  .step-head .titles .tag{ font-size:12px; letter-spacing:.15em; color:var(--sc,var(--moss)); font-weight:700; text-transform:uppercase; }
+  .step-head .titles h2{ font-size:24px; margin-top:2px; }
+  .step-head .titles .hint{ font-size:13.5px; color:var(--ink-soft); margin-top:6px; }
+  .step-head .chibi{ margin-left:auto; width:52px; height:68px; }
+
+  .sform{ background:var(--card); border:1px solid rgba(51,46,36,0.09); border-radius:2px; padding:26px 28px; box-shadow:var(--shadow); }
+  .field{ margin-bottom:16px; }
+  .field label{ display:block; font-size:13px; font-weight:700; color:var(--ink-soft); margin-bottom:6px; }
+  .field input[type=text], .field textarea{ width:100%; border:2px solid var(--line); border-radius:10px; padding:10px 14px; font-size:15px; color:var(--ink); background:#FFFEFB; }
+  .field input:focus, .field textarea:focus{ outline:none; border-color:var(--sc,var(--moss)); }
+  .field textarea{ resize:vertical; min-height:60px; }
+
+  .bubble-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:10px; }
+  .bubble-center{ grid-column:2; grid-row:2; display:flex; align-items:center; justify-content:center; }
+  .bubble{ background:#FFFEF8; border:2px dashed var(--sc,var(--moss)); border-radius:50%/40%; padding:14px 10px; text-align:center; }
+  .bubble .lab{ font-size:12px; color:var(--ink-soft); margin-bottom:4px; }
+  .bubble input{ width:100%; border:none; background:transparent; text-align:center; font-size:14px; outline:none; border-bottom:1px solid var(--line); padding:4px 0; }
+  .bubble-center .bubble{ border-style:solid; border-width:3px; width:100%; }
+  @media (max-width:600px){ .bubble-grid{ grid-template-columns:1fr 1fr; } .bubble-center{ grid-column:1/-1; grid-row:auto; order:-1; } }
+
+  .tagrow{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+  .tagrow input{ flex:1 1 100px; border:2px dashed var(--line); border-radius:20px; padding:8px 12px; font-size:13px; text-align:center; background:#FFFEF8; }
+  .tagrow input:focus{ outline:none; border-color:var(--sc,var(--moss)); }
+
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:560px){ .grid2{ grid-template-columns:1fr; } }
+  .box{ border:2px solid var(--line); border-radius:12px; padding:14px; background:#FFFEF8; }
+  .box .bt{ font-size:13px; font-weight:700; color:var(--sc,var(--moss)); margin-bottom:8px; }
+  .box textarea{ width:100%; border:none; background:transparent; resize:vertical; min-height:66px; font-size:14px; }
+  .box textarea:focus{ outline:none; }
+
+  .flow-item{ display:flex; align-items:center; gap:12px; margin-bottom:2px; }
+  .flow-num{ flex-shrink:0; width:32px; height:32px; border-radius:50%; border:2px solid var(--sc,var(--moss)); color:var(--sc,var(--moss)); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:13px; }
+  .flow-item input{ flex:1; border:2px solid var(--line); border-radius:10px; padding:9px 14px; font-size:14px; }
+  .flow-item input:focus{ outline:none; border-color:var(--sc,var(--moss)); }
+  .flow-arrow{ text-align:center; color:var(--line); font-size:18px; margin:0 0 0 16px; }
+  .say-line{ margin-top:14px; padding:14px; border-radius:10px; background:#FFF8E8; font-size:14px; display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .say-line input{ border:none; border-bottom:2px solid var(--honey); background:transparent; width:100px; text-align:center; font-size:14px; }
+  .say-line input:focus{ outline:none; }
+
+  .ce-wrap{ display:grid; grid-template-columns:1fr 1.2fr 1fr; gap:12px; }
+  @media (max-width:640px){ .ce-wrap{ grid-template-columns:1fr; } }
+  .ce-col{ display:flex; flex-direction:column; gap:10px; justify-content:center; }
+  .ce-box{ border:2px dashed var(--line); border-radius:10px; padding:10px; background:#FFFEF8; }
+  .ce-box .lab{ font-size:11px; color:var(--ink-soft); margin-bottom:4px; }
+  .ce-box input{ width:100%; border:none; background:transparent; font-size:13px; } .ce-box input:focus{ outline:none; }
+  .ce-center{ border:3px solid var(--sc,var(--moss)); border-radius:12px; display:flex; align-items:center; justify-content:center; padding:14px; background:#fff; }
+  .ce-center textarea{ width:100%; height:100%; min-height:100px; border:none; background:transparent; text-align:center; font-size:15px; resize:none; }
+  .ce-center textarea:focus{ outline:none; }
+
+  .venn-tops{ display:flex; gap:14px; margin-bottom:16px; } .venn-tops .field{ flex:1; margin-bottom:0; }
+  .venn{ position:relative; display:grid; grid-template-columns:1fr 1fr; }
+  .venn .side{ border:2px solid var(--line); border-radius:14px; padding:16px; background:#FFFEF8; }
+  .venn .side.left{ border-top-right-radius:60px 90px; border-bottom-right-radius:60px 90px; margin-right:-24px; }
+  .venn .side.right{ border-top-left-radius:60px 90px; border-bottom-left-radius:60px 90px; margin-left:-24px; }
+  .venn .mid{ position:relative; z-index:2; align-self:center; justify-self:center; width:150px; margin:0 -70px; padding:12px; border:2px solid var(--sc,var(--moss)); border-radius:50%; background:#fff; text-align:center; grid-row:1; }
+  .venn .mid textarea{ width:100%; height:84px; border:none; background:transparent; text-align:center; font-size:12px; resize:none; } .venn .mid textarea:focus{ outline:none; }
+  .venn .side textarea{ width:100%; height:100px; border:none; background:transparent; font-size:13px; resize:none; } .venn .side textarea:focus{ outline:none; }
+  @media (max-width:640px){ .venn{ grid-template-columns:1fr; } .venn .side.left,.venn .side.right{ border-radius:14px; margin:0 0 12px; } .venn .mid{ margin:0 auto 12px; grid-row:auto; } }
+
+  .reason-cols{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  @media (max-width:640px){ .reason-cols{ grid-template-columns:1fr; } }
+  .reason-col{ border:2px solid var(--line); border-radius:12px; padding:14px; background:#FFFEF8; }
+  .reason-col .rt{ font-weight:700; color:var(--sc,var(--moss)); font-size:14px; margin-bottom:8px; }
+  .reason-col textarea{ width:100%; min-height:68px; border:none; background:transparent; font-size:13px; resize:vertical; } .reason-col textarea:focus{ outline:none; }
+  .reason-col .ex{ margin-top:8px; border-top:1px dashed var(--line); padding-top:8px; }
+  .reason-col .ex label{ font-size:11px; color:var(--ink-soft); }
+  .reason-col .ex input{ width:100%; border:none; border-bottom:1px solid var(--line); background:transparent; font-size:12px; padding:4px 0; } .reason-col .ex input:focus{ outline:none; }
+  .live-sentence{ margin-top:16px; padding:14px 16px; background:#F1FBF6; border:2px dashed var(--moss); border-radius:10px; font-size:14px; color:var(--moss-deep); }
+
+  .ps-block{ border:2px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; background:#FFFEF8; }
+  .ps-title{ font-weight:700; font-size:14px; color:var(--sc,var(--moss)); margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+  .ps-num{ width:26px; height:26px; border-radius:50%; background:var(--sc,var(--moss)); color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900; }
+  .ps-block textarea, .ps-block input{ width:100%; border:none; background:transparent; font-size:14px; } .ps-block textarea:focus,.ps-block input:focus{ outline:none; }
+  .bullets input{ display:block; width:100%; border-bottom:1px solid var(--line); padding:6px 0; margin-bottom:6px; }
+
+  .report-sentence{ border:2px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:12px; background:#FFFEF8; }
+  .report-sentence .rl{ font-size:13px; font-weight:700; color:var(--sc,var(--moss)); margin-bottom:6px; }
+  .report-sentence textarea{ width:100%; min-height:50px; border:none; background:transparent; font-size:14px; resize:vertical; } .report-sentence textarea:focus{ outline:none; }
+  .checklist{ display:flex; gap:16px; flex-wrap:wrap; margin:14px 0; }
+  .checklist label{ display:flex; align-items:center; gap:6px; font-size:13px; }
+
+  .stepnav{ display:flex; justify-content:space-between; align-items:center; margin-top:24px; }
+  .navbtn{ border:2px solid var(--ink); background:#fff; color:var(--ink); border-radius:30px; padding:10px 20px; font-size:14px; font-weight:700; }
+  .navbtn.primary{ background:var(--moss); border-color:var(--moss-deep); color:#fff; }
+  .navbtn:disabled{ opacity:.3; cursor:not-allowed; }
+
+  /* floating pdf button */
+  .pdf-fab{ position:fixed; right:22px; bottom:22px; z-index:30; background:var(--sun); color:var(--ink); border:none; border-radius:40px; padding:14px 22px; font-size:14px; font-weight:700; box-shadow:0 5px 0 #C9911F; }
+  .pdf-fab:active{ transform:translateY(4px); box-shadow:0 1px 0 #C9911F; }
+
+  /* pdf capture area (kept off-screen, not display:none, so html2canvas can render it) */
+  #printSummary{
+    position:fixed; left:-9999px; top:0; width:760px;
+    background:#fff; padding:36px; z-index:-1;
+  }
+  .pdf-fab.busy{ opacity:.6; pointer-events:none; }
+  .ph-cover{ text-align:center; padding:40px 0 30px; border-bottom:3px solid #333; margin-bottom:30px; }
+  .ph-cover h1{ font-size:30px; } .ph-cover .meta{ margin-top:14px; font-size:14px; }
+  .ph-section{ margin-bottom:26px; page-break-inside:avoid; }
+  .ph-section h2{ font-size:18px; border-left:6px solid #57734F; padding-left:10px; margin-bottom:10px; }
+  .ph-row{ font-size:13px; margin:4px 0 4px 16px; } .ph-row b{ color:#444; }
+  .ph-final{ text-align:center; margin-top:40px; font-size:20px; }
+</style>
+</head>
+<body>
+
+<!-- reusable mascot -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="chibi-boy" viewBox="0 0 100 140">
+    <ellipse class="shoe" cx="34" cy="130" rx="12" ry="7"/>
+    <ellipse class="shoe" cx="66" cy="130" rx="12" ry="7"/>
+    <path class="pants" d="M38 96 L34 124 L48 124 L50 100 Z"/>
+    <path class="pants" d="M62 96 L66 124 L52 124 L50 100 Z"/>
+    <path class="shirt" d="M30 60 Q50 48 70 60 L74 100 Q50 110 26 100 Z"/>
+    <path class="skin" d="M14 58 L28 66 L24 76 L10 68 Z"/>
+    <path class="skin" d="M86 58 L72 66 L76 76 L90 68 Z"/>
+    <path class="bag" d="M40 62 L34 96 L44 98 L48 64 Z"/>
+    <circle class="skin" cx="50" cy="34" r="24"/>
+    <path class="hair" d="M26 30 Q26 8 50 8 Q74 8 74 30 Q68 18 50 18 Q32 18 26 30Z"/>
+    <path class="hair" d="M27 26 Q30 14 40 12 Q30 20 30 34 Z"/>
+    <circle cx="41" cy="36" r="2.6" fill="#33302A" stroke="none"/>
+    <circle cx="59" cy="36" r="2.6" fill="#33302A" stroke="none"/>
+    <path d="M42 46 Q50 52 58 46" fill="none"/>
+  </symbol>
+</svg>
+
+<!-- ================= HOME ================= -->
+<div class="view active" id="home">
+  <div class="wrap">
+    <section class="hero">
+      <div class="mascot-row">
+        <svg class="chibi"><use href="#chibi-boy"/></svg>
+        <svg class="chibi"><use href="#chibi-boy"/></svg>
+      </div>
+      <div class="eyebrow">自主學習・田野筆記</div>
+      <h1>韜睿的<span class="who">自主學習課</span></h1>
+      <p class="sub">一本用八個步驟,把腦袋裡的想法一步步理清楚的筆記</p>
+      <div class="hero-note">
+        <p>這是我自己的自主學習筆記。</p>
+        <p>老師常說,自主學習最珍貴的不是做出多厲害的成果,而是我一路摸索、跌跌撞撞的那段過程。</p>
+        <p>我喜歡蹲在草叢邊看螞蟻搬東西,喜歡在廚房裡把材料搗鼓成一道菜,也喜歡蹲在陽台看我種的植物一天天長高。每次眼睛忽然發亮的那個瞬間,我覺得那就是我正在長大的證據。</p>
+        <p>可以寫字,也可以動手做。點下面每一張小卡,就能進去該關卡動手整理我的想法。</p>
+        <div class="signoff">— 韜睿</div>
+      </div>
+    </section>
+
+    <div class="trail-heading">
+      <div class="k">MY PROCESS · 八個步驟</div>
+      <h2>我走過的路</h2>
+      <div class="hint2">點一張小卡,進去動手整理；完成後可以回首頁,或直接繼續下一關。</div>
+    </div>
+
+    <section class="trail" id="trail"><!-- filled by JS --></section>
+
+    <section class="closing">
+      <div class="rule"></div>
+      <p>當我能清楚地說出「我這樣做,是因為……」,</p>
+      <p>能把心裡的好奇,一步一步變成看得見、說得出的成果,</p>
+      <p>那份踏實的成就感,才真正屬於我自己。</p>
+      <div class="final">這趟旅程,是我自己走完的。</div>
+      <div class="stamp">韜睿 · 自主學習</div>
+    </section>
+  </div>
+  <footer>幫大腦整理思緒輸出的圖解學習單 · 學習歷程紀錄</footer>
+</div>
+
+<!-- ================= STEP VIEWS ================= -->
+<div id="steps"><!-- 8 sections injected by JS --></div>
+
+<button class="pdf-fab" id="pdfBtn">📄 產生我的整理 PDF</button>
+<div id="printSummary"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* ---------- station data ---------- */
+const stations = [
+  {n:1, color:'var(--sky)', tag:'聯想 · Bubble Map', tool:'我的想法泡泡圖', hint:'先把腦中的想法倒出來!把主題寫在中間,再把想到的內容寫進四周的泡泡。', desc:'把想到的東西通通寫進泡泡,不用想對不對,先讓想法飛出來再說。'},
+  {n:2, color:'var(--moss)', tag:'分類 · Sort It Out', tool:'分類收納圖', hint:'把想到的內容分一分類,放進適合的箱子裡。', desc:'把想法分成人物、事情、感受、其他發現,一格一格放進去。'},
+  {n:3, color:'var(--grape)', tag:'排序 · Sequence', tool:'順序流程圖', hint:'想一想一件事情是怎麼發生的,把它照順序排好。', desc:'先……再……接著……最後……把先後順序排清楚。'},
+  {n:4, color:'var(--amber)', tag:'分析 · Cause & Effect', tool:'原因結果圖', hint:'先寫下發生了什麼事,再想一想原因是什麼,最後看看帶來了什麼結果。', desc:'問自己為什麼會這樣,如果換一個原因,結果會不會不一樣?'},
+  {n:5, color:'var(--coral)', tag:'比較 · Compare', tool:'一樣不一樣比較圖', hint:'選兩個你想比較的東西,把一樣和不一樣的地方寫下來。', desc:'原來看起來完全不同的兩樣東西,中間還是有一樣的地方。'},
+  {n:6, color:'var(--teal)', tag:'表達 · Reasons', tool:'我的理由三格圖', hint:'先寫下你的想法,再想三個理由支持它。', desc:'光有想法還不夠,要說得出「為什麼」,才能讓別人相信。'},
+  {n:7, color:'var(--pink)', tag:'解決 · Solve It', tool:'問題解決四步驟', hint:'遇到問題時,不急著亂想。跟著四個步驟,一步一步整理。', desc:'卡關的時候最想放棄,但卡住才是自主學習真正的功課。'},
+  {n:8, color:'var(--honey)', tag:'輸出 · Report It', tool:'三句話小報告', hint:'先想主題,再用三句話把重點說清楚。', desc:'把整理好的想法濃縮成三句話,說出口才真的是我自己的東西。'},
+];
+
+/* ---------- build home trail ---------- */
+const trailEl = document.getElementById('trail');
+stations.forEach((s,i)=>{
+  const side = i%2===0 ? 'left':'right';
+  const stop = document.createElement('div');
+  stop.className = 'stop '+side;
+  stop.innerHTML = `
+    <div class="side cs">
+      <button class="stopcard" style="--sc:${s.color}" onclick="showStep(${s.n})">
+        <div class="card">
+          <div class="kicker">STEP 0${s.n} · ${s.tag.split(' · ')[0]}</div>
+          <h3 class="tool">${s.tool}</h3>
+          <p>${s.desc}</p>
+          <div class="go">點我進去動手整理 →</div>
+        </div>
+      </button>
+    </div>
+    <div class="side spacer"></div>
+    <div class="marker" style="--sc:${s.color}">0${s.n}</div>
+  `;
+  trailEl.appendChild(stop);
+});
+
+/* ---------- step content templates ---------- */
+function stepInner(s){
+  const sc = s.color;
+  const bodies = {
+    1: `
+      <div class="bubble-grid">
+        <div class="bubble"><div class="lab">我想到……</div><input id="s1-b1" type="text"></div>
+        <div class="bubble"><div class="lab">我發現……</div><input id="s1-b2" type="text"></div>
+        <div class="bubble"><div class="lab">還有……</div><input id="s1-b3" type="text"></div>
+        <div class="bubble-center"><div class="bubble"><div class="lab">我的主題</div><input id="s1-topic" type="text"></div></div>
+        <div class="bubble"><div class="lab">我好奇……</div><input id="s1-b4" type="text"></div>
+        <div class="bubble"><div class="lab">我想到……</div><input id="s1-b5" type="text"></div>
+        <div class="bubble"><div class="lab">其他發現</div><input id="s1-b6" type="text"></div>
+      </div>
+      <div class="field"><label>我整理出的重點 1</label><input type="text" id="s1-sum1"></div>
+      <div class="field"><label>我整理出的重點 2</label><input type="text" id="s1-sum2"></div>
+      <div class="field"><label>我整理出的重點 3</label><input type="text" id="s1-sum3"></div>
+      <div class="field"><label>我覺得這個主題最重要的是</label><input type="text" id="s1-important"></div>`,
+    2: `
+      <label style="font-size:13px;font-weight:700;color:var(--ink-soft);">想到的關鍵字</label>
+      <div class="tagrow">
+        <input type="text" id="s2-k1" placeholder="關鍵字1"><input type="text" id="s2-k2" placeholder="關鍵字2">
+        <input type="text" id="s2-k3" placeholder="關鍵字3"><input type="text" id="s2-k4" placeholder="關鍵字4">
+        <input type="text" id="s2-k5" placeholder="關鍵字5">
+      </div>
+      <div class="field"><label>今天的主題</label><input type="text" id="s2-topic"></div>
+      <div class="grid2">
+        <div class="box"><div class="bt">人物</div><textarea id="s2-people"></textarea></div>
+        <div class="box"><div class="bt">事情</div><textarea id="s2-events"></textarea></div>
+        <div class="box"><div class="bt">感受</div><textarea id="s2-feelings"></textarea></div>
+        <div class="box"><div class="bt">其他發現</div><textarea id="s2-others"></textarea></div>
+      </div>
+      <div class="field" style="margin-top:16px;"><label>最多的是</label><input type="text" id="s2-most"></div>
+      <div class="field"><label>我最想多說的是</label><input type="text" id="s2-wantmore"></div>
+      <div class="field"><label>我還想再加上</label><input type="text" id="s2-addmore"></div>`,
+    3: `
+      <div class="field"><label>我要整理的事情</label><textarea id="s3-thing"></textarea></div>
+      <div class="flow-item"><div class="flow-num">1</div><input type="text" id="s3-start" placeholder="開始"></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-item"><div class="flow-num">2</div><input type="text" id="s3-step1" placeholder="第一步"></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-item"><div class="flow-num">3</div><input type="text" id="s3-step2" placeholder="第二步"></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-item"><div class="flow-num">4</div><input type="text" id="s3-step3" placeholder="第三步"></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-item"><div class="flow-num">5</div><input type="text" id="s3-result" placeholder="結果"></div>
+      <div class="say-line">我可以這樣說:先 <input type="text" id="s3-first"> ,再 <input type="text" id="s3-then"> ,接著 <input type="text" id="s3-next"> ,最後 <input type="text" id="s3-finally"> 。</div>`,
+    4: `
+      <div class="field"><label>我觀察到的事情</label><textarea id="s4-observed"></textarea></div>
+      <div class="ce-wrap">
+        <div class="ce-col">
+          <div class="ce-box"><div class="lab">原因 1</div><input type="text" id="s4-c1"></div>
+          <div class="ce-box"><div class="lab">原因 2</div><input type="text" id="s4-c2"></div>
+          <div class="ce-box"><div class="lab">原因 3</div><input type="text" id="s4-c3"></div>
+        </div>
+        <div class="ce-center"><textarea id="s4-event" placeholder="發生的事情"></textarea></div>
+        <div class="ce-col">
+          <div class="ce-box"><div class="lab">結果 1</div><input type="text" id="s4-r1"></div>
+          <div class="ce-box"><div class="lab">結果 2</div><input type="text" id="s4-r2"></div>
+          <div class="ce-box"><div class="lab">結果 3</div><input type="text" id="s4-r3"></div>
+        </div>
+      </div>
+      <div class="field" style="margin-top:16px;"><label>我覺得最重要的原因是</label><input type="text" id="s4-most"></div>
+      <div class="field"><label>如果改變一個原因,可能會變成</label><input type="text" id="s4-change"></div>`,
+    5: `
+      <div class="venn-tops">
+        <div class="field"><label>主題 A</label><input type="text" id="s5-a"></div>
+        <div class="field"><label>主題 B</label><input type="text" id="s5-b"></div>
+      </div>
+      <div class="venn">
+        <div class="side left"><div class="bt">A 的特點</div><textarea id="s5-fa"></textarea></div>
+        <div class="mid"><textarea id="s5-same" placeholder="一樣的地方"></textarea></div>
+        <div class="side right"><div class="bt">B 的特點</div><textarea id="s5-fb"></textarea></div>
+      </div>
+      <div class="field" style="margin-top:18px;"><label>我覺得最像的是</label><input type="text" id="s5-alike"></div>
+      <div class="field"><label>最不一樣的是</label><input type="text" id="s5-diff"></div>
+      <div class="field"><label>我比較喜歡,因為</label><input type="text" id="s5-prefer"></div>`,
+    6: `
+      <div class="field"><label>我的想法(我覺得／我認為……)</label><textarea id="s6-idea"></textarea></div>
+      <div class="reason-cols">
+        <div class="reason-col"><div class="rt">理由 1</div><textarea id="s6-r1"></textarea><div class="ex"><label>例子</label><input type="text" id="s6-e1"></div></div>
+        <div class="reason-col"><div class="rt">理由 2</div><textarea id="s6-r2"></textarea><div class="ex"><label>例子</label><input type="text" id="s6-e2"></div></div>
+        <div class="reason-col"><div class="rt">理由 3</div><textarea id="s6-r3"></textarea><div class="ex"><label>例子</label><input type="text" id="s6-e3"></div></div>
+      </div>
+      <div class="live-sentence" id="s6-live">我可以這樣表達:我認為……,因為第一……,第二……,第三……。</div>`,
+    7: `
+      <div class="field"><label>我的問題</label><textarea id="s7-problem"></textarea></div>
+      <div class="ps-block"><div class="ps-title"><span class="ps-num">1</span>發生什麼事?把事情說清楚。</div><textarea id="s7-step1"></textarea></div>
+      <div class="ps-block"><div class="ps-title"><span class="ps-num">2</span>我的感覺——我現在的心情是……</div><textarea id="s7-step2"></textarea></div>
+      <div class="ps-block"><div class="ps-title"><span class="ps-num">3</span>我可以怎麼做?</div>
+        <div class="bullets"><input type="text" id="s7-b1" placeholder="方法 1"><input type="text" id="s7-b2" placeholder="方法 2"><input type="text" id="s7-b3" placeholder="方法 3"></div></div>
+      <div class="ps-block"><div class="ps-title"><span class="ps-num">4</span>我決定先試試看</div><textarea id="s7-step4"></textarea></div>
+      <div class="field"><label>如果卡住了,我可以找誰幫忙</label><input type="text" id="s7-helper"></div>`,
+    8: `
+      <div class="field"><label>我的主題</label><input type="text" id="s8-topic"></div>
+      <label style="font-size:13px;font-weight:700;color:var(--ink-soft);">關鍵字</label>
+      <div class="tagrow"><input type="text" id="s8-k1"><input type="text" id="s8-k2"><input type="text" id="s8-k3"><input type="text" id="s8-k4"><input type="text" id="s8-k5"></div>
+      <div class="report-sentence"><div class="rl">第1句:我想介紹的是……</div><textarea id="s8-s1"></textarea></div>
+      <div class="report-sentence"><div class="rl">第2句:它的重要重點是……</div><textarea id="s8-s2"></textarea></div>
+      <div class="report-sentence"><div class="rl">第3句:我的想法／結論是……</div><textarea id="s8-s3"></textarea></div>
+      <div class="checklist">
+        <label><input type="checkbox" id="s8-c1"> 有主題</label><label><input type="checkbox" id="s8-c2"> 有重點</label>
+        <label><input type="checkbox" id="s8-c3"> 有完整句</label><label><input type="checkbox" id="s8-c4"> 有說清楚</label>
+      </div>
+      <div class="field"><label>我最滿意的一句是</label><input type="text" id="s8-favorite"></div>`
+  };
+  return `
+    <div class="wrap stepview">
+      <button class="backhome" onclick="showHome()">← 回首頁</button>
+      <div class="step-head">
+        <div class="step-badge" style="--sc:${sc}">${s.n}</div>
+        <div class="titles">
+          <div class="tag" style="--sc:${sc}">${s.tag}</div>
+          <h2>${s.tool}</h2>
+          <div class="hint">${s.hint}</div>
+        </div>
+        <svg class="chibi" style="transform:${s.n%2===0?'scaleX(-1)':'none'} rotate(${(s.n%3-1)*6}deg)"><use href="#chibi-boy"/></svg>
+      </div>
+      <div class="sform" style="--sc:${sc}">${bodies[s.n]}</div>
+      <div class="stepnav">
+        <button class="navbtn" onclick="${s.n>1?`showStep(${s.n-1})`:`showHome()`}">${s.n>1?'← 上一關':'← 回首頁'}</button>
+        <button class="navbtn primary" onclick="${s.n<8?`showStep(${s.n+1})`:`showHome()`}">${s.n<8?'下一關 →':'完成,回首頁 ✓'}</button>
+      </div>
+    </div>`;
+}
+
+const stepsRoot = document.getElementById('steps');
+stations.forEach(s=>{
+  const div = document.createElement('div');
+  div.className = 'view'; div.id = 'view-step-'+s.n;
+  div.innerHTML = stepInner(s);
+  stepsRoot.appendChild(div);
+});
+
+/* live sentence for step 6, bound after injection */
+function bindLive(){
+  const ids = ['s6-idea','s6-r1','s6-r2','s6-r3'];
+  const liveEl = document.getElementById('s6-live');
+  if(!liveEl) return;
+  function upd(){
+    const v = id => (document.getElementById(id)?.value.trim()) || '……';
+    liveEl.textContent = `我可以這樣表達:我認為 ${v('s6-idea')},因為第一 ${v('s6-r1')},第二 ${v('s6-r2')},第三 ${v('s6-r3')}。`;
+  }
+  ids.forEach(id=>document.getElementById(id)?.addEventListener('input', upd));
+}
+bindLive();
+
+/* ---------- navigation ---------- */
+function showHome(){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('home').classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function showStep(n){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-step-'+n).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---------- PDF export ---------- */
+function val(id){
+  const el = document.getElementById(id);
+  if(!el) return '';
+  return el.type==='checkbox' ? el.checked : el.value.trim();
+}
+function row(label, id){
+  const v = val(id);
+  return `<div class="ph-row"><b>${label}:</b>${v || '(還沒有寫)'}</div>`;
+}
+function listVal(ids){ return ids.map(val).filter(Boolean).join('、') || '(還沒有寫)'; }
+
+document.getElementById('pdfBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('pdfBtn');
+  btn.textContent = '整理中,請稍候…';
+  btn.classList.add('busy');
+  const html = `
+    <div class="ph-cover"><h1>韜睿的自主學習課 · 我的大腦思緒整理</h1><div class="meta">學習歷程紀錄</div></div>
+    <div class="ph-section"><h2>1. 我的想法泡泡圖</h2>
+      ${row('主題','s1-topic')}${row('我想到','s1-b1')}${row('我發現','s1-b2')}${row('還有','s1-b3')}
+      ${row('我好奇','s1-b4')}${row('我想到','s1-b5')}${row('其他發現','s1-b6')}
+      ${row('重點1','s1-sum1')}${row('重點2','s1-sum2')}${row('重點3','s1-sum3')}${row('最重要的是','s1-important')}
+    </div>
+    <div class="ph-section"><h2>2. 分類收納圖</h2>
+      ${row('主題','s2-topic')}
+      <div class="ph-row"><b>關鍵字:</b>${listVal(['s2-k1','s2-k2','s2-k3','s2-k4','s2-k5'])}</div>
+      ${row('人物','s2-people')}${row('事情','s2-events')}${row('感受','s2-feelings')}${row('其他發現','s2-others')}
+      ${row('最多的是','s2-most')}${row('最想多說的是','s2-wantmore')}${row('還想再加上','s2-addmore')}
+    </div>
+    <div class="ph-section"><h2>3. 順序流程圖</h2>
+      ${row('要整理的事情','s3-thing')}${row('開始','s3-start')}${row('第一步','s3-step1')}${row('第二步','s3-step2')}${row('第三步','s3-step3')}${row('結果','s3-result')}
+      <div class="ph-row"><b>我可以這樣說:</b>先 ${val('s3-first')||'……'},再 ${val('s3-then')||'……'},接著 ${val('s3-next')||'……'},最後 ${val('s3-finally')||'……'}。</div>
+    </div>
+    <div class="ph-section"><h2>4. 原因結果圖</h2>
+      ${row('觀察到的事情','s4-observed')}${row('發生的事情','s4-event')}
+      ${row('原因1','s4-c1')}${row('原因2','s4-c2')}${row('原因3','s4-c3')}
+      ${row('結果1','s4-r1')}${row('結果2','s4-r2')}${row('結果3','s4-r3')}
+      ${row('最重要的原因','s4-most')}${row('改變一個原因','s4-change')}
+    </div>
+    <div class="ph-section"><h2>5. 一樣不一樣比較圖</h2>
+      ${row('主題A','s5-a')}${row('主題B','s5-b')}${row('A的特點','s5-fa')}${row('一樣的地方','s5-same')}${row('B的特點','s5-fb')}
+      ${row('最像的是','s5-alike')}${row('最不一樣的是','s5-diff')}${row('比較喜歡','s5-prefer')}
+    </div>
+    <div class="ph-section"><h2>6. 我的理由三格圖</h2>
+      ${row('我的想法','s6-idea')}${row('理由1','s6-r1')}${row('例子1','s6-e1')}${row('理由2','s6-r2')}${row('例子2','s6-e2')}${row('理由3','s6-r3')}${row('例子3','s6-e3')}
+      <div class="ph-row">${document.getElementById('s6-live')?.textContent||''}</div>
+    </div>
+    <div class="ph-section"><h2>7. 問題解決四步驟</h2>
+      ${row('我的問題','s7-problem')}${row('步驟1·發生什麼事','s7-step1')}${row('步驟2·我的感覺','s7-step2')}
+      <div class="ph-row"><b>步驟3·我可以怎麼做:</b>${listVal(['s7-b1','s7-b2','s7-b3'])}</div>
+      ${row('步驟4·我決定先試試看','s7-step4')}${row('卡住了可以找誰幫忙','s7-helper')}
+    </div>
+    <div class="ph-section"><h2>8. 三句話小報告</h2>
+      ${row('主題','s8-topic')}
+      <div class="ph-row"><b>關鍵字:</b>${listVal(['s8-k1','s8-k2','s8-k3','s8-k4','s8-k5'])}</div>
+      ${row('第1句','s8-s1')}${row('第2句','s8-s2')}${row('第3句','s8-s3')}${row('我最滿意的一句','s8-favorite')}
+    </div>
+    <div class="ph-final">這趟旅程,是我自己走完的。<br>— 韜睿</div>
+  `;
+  const summary = document.getElementById('printSummary');
+  summary.innerHTML = html;
+
+  try{
+    if(typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined'){
+      throw new Error('libs not loaded');
+    }
+    await new Promise(r=>setTimeout(r,80)); // let layout settle
+    const canvas = await html2canvas(summary, {scale:2, backgroundColor:'#ffffff', useCORS:true});
+    const imgData = canvas.toDataURL('image/jpeg', 0.95);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('p','pt','a4');
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const imgWidth = pageWidth;
+    const imgHeight = canvas.height * imgWidth / canvas.width;
+    let heightLeft = imgHeight;
+    let position = 0;
+    pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+    heightLeft -= pageHeight;
+    while(heightLeft > 0){
+      position = heightLeft - imgHeight;
+      pdf.addPage();
+      pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+    }
+    pdf.save('韜睿的自主學習課.pdf');
+  }catch(err){
+    console.error('PDF generation failed, falling back to print dialog:', err);
+    summary.style.left = '0'; summary.style.position='absolute'; summary.style.zIndex='999';
+    alert('自動產生 PDF 檔案失敗,將改用瀏覽器的「列印」功能,請在跳出的視窗中選擇「另存為 PDF」。');
+    window.print();
+  }finally{
+    btn.textContent = '📄 產生我的整理 PDF';
+    btn.classList.remove('busy');
+  }
+});
+</script>
+</body>
+</html>
